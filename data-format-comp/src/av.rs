@@ -66,10 +66,10 @@ impl From<RowData> for Value {
 	}
 }
 
-pub fn open_pq_file<W: Write>(writer: W) -> apache_avro::AvroResult<AvFile<W>> {
+pub fn open_av_file<W: Write>(writer: W) -> apache_avro::AvroResult<AvFile<W>> {
 	Writer::new(&SCHEMA, writer)
 }
-pub fn close_pq_file<W: Write>(mut af: AvFile<W>) {
+pub fn close_av_file<W: Write>(mut af: AvFile<W>) {
 	_ = af.flush();
 }
 
@@ -89,7 +89,7 @@ pub fn write_data<W: Write>(af: &mut AvFile<W>, data: &[RowData]) -> apache_avro
 		// Update field values
 		inner[0].1 = Value::TimestampNanos(row.0);
 		inner[1].1 = Value::String(row.1.clone());
-		inner[2].1 = Value::TimestampNanos(row.2);
+		inner[2].1 = Value::Long(row.2);
 
 		af.append_value_ref(&val)?;
 	}

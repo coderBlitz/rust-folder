@@ -1,7 +1,7 @@
 use std::{hint::black_box, time::Duration};
 
 use criterion::{BatchSize, BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
-use data_format_comp::{pq::*, *};
+use data_format_comp::{av::*, pq::*, *};
 //use tempfile::tempfile;
 
 fn parquet(c: &mut Criterion) {
@@ -30,7 +30,7 @@ fn parquet(c: &mut Criterion) {
 					open_pq_file(f).unwrap()
 				},
 				|mut pf| {
-					_ = write_data(&mut pf, black_box(&data));
+					_ = pq::write_data(&mut pf, black_box(&data));
 					close_pq_file(pf);
 				},
 				BatchSize::PerIteration,
@@ -47,8 +47,8 @@ fn parquet(c: &mut Criterion) {
 				},
 				|mut pf| {
 					let (h1, h2) = data.split_at(data.len() / 2);
-					_ = write_data(&mut pf, black_box(&h1));
-					_ = write_data(&mut pf, black_box(&h2));
+					_ = pq::write_data(&mut pf, black_box(&h1));
+					_ = pq::write_data(&mut pf, black_box(&h2));
 					close_pq_file(pf);
 				},
 				BatchSize::PerIteration,
@@ -82,11 +82,11 @@ fn avro(c: &mut Criterion) {
 					// Next open file to write to
 					//let f = tempfile().unwrap();
 					let f = std::io::sink();
-					open_pq_file(f).unwrap()
+					open_av_file(f).unwrap()
 				},
 				|mut pf| {
-					_ = write_data(&mut pf, black_box(&data));
-					close_pq_file(pf);
+					av::write_data(&mut pf, black_box(&data)).unwrap();
+					close_av_file(pf);
 				},
 				BatchSize::PerIteration,
 			);
