@@ -1,7 +1,7 @@
 use std::{hint::black_box, time::Duration};
 
 use criterion::{BatchSize, BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
-use data_format_comp::pq::*;
+use data_format_comp::{pq::*, *};
 //use tempfile::tempfile;
 
 fn parquet(c: &mut Criterion) {
