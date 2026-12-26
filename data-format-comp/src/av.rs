@@ -33,7 +33,7 @@ fn create_schema() -> Schema {
 	};
 
 	// Collect all fields and create the lookup.
-	let fields = vec![time_field, name_field];
+	let fields = vec![time_field, name_field, id_field];
 	let lookup = [
 		("receive_time".into(), 0),
 		("name".into(), 1),
