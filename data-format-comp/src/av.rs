@@ -72,3 +72,27 @@ pub fn open_pq_file<W: Write>(writer: W) -> apache_avro::AvroResult<AvFile<W>> {
 pub fn close_pq_file<W: Write>(mut af: AvFile<W>) {
 	_ = af.flush();
 }
+
+pub fn write_data<W: Write>(af: &mut AvFile<W>, data: &[RowData]) -> apache_avro::AvroResult<()> {
+	let mut val = Value::Record(vec![
+		("receive_time".into(), Value::TimestampNanos(0)),
+		("name".into(), Value::String("".into())),
+		("id".into(), Value::Long(0)),
+	]);
+
+	for row in data {
+		// Extract inner vec of record to update and reuse the strings.
+		let Value::Record(ref mut inner) = val else {
+			continue;
+		};
+
+		// Update field values
+		inner[0].1 = Value::TimestampNanos(row.0);
+		inner[1].1 = Value::String(row.1.clone());
+		inner[2].1 = Value::TimestampNanos(row.2);
+
+		af.append_value_ref(&val)?;
+	}
+
+	Ok(())
+}
