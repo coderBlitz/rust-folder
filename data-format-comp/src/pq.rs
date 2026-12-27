@@ -1,4 +1,4 @@
-use crate::RowData;
+use crate::MyMessage;
 use parquet::{
 	data_type,
 	file::{properties::WriterProperties, writer::SerializedFileWriter},
@@ -31,7 +31,7 @@ pub fn close_pq_file<W: Write + Send>(pf: PqFile<W>) {
 /// rows written.
 pub fn write_data<W: Write + Send>(
 	pf: &mut PqFile<W>,
-	data: &[RowData],
+	data: &[MyMessage],
 ) -> parquet::errors::Result<i64> {
 	let mut row = pf.next_row_group()?;
 
@@ -39,9 +39,9 @@ pub fn write_data<W: Write + Send>(
 	let mut name_data = Vec::with_capacity(data.len());
 	let mut id_data = Vec::with_capacity(data.len());
 	for row in data {
-		time_data.push(row.0);
-		name_data.push(row.1.as_bytes().into());
-		id_data.push(row.2);
+		time_data.push(row.receive_time);
+		name_data.push(row.name.as_bytes().into());
+		id_data.push(row.id);
 	}
 
 	// Write timestamp

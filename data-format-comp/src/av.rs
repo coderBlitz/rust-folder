@@ -1,4 +1,4 @@
-use crate::RowData;
+use crate::MyMessage;
 use std::{collections::BTreeMap, io::Write, sync::LazyLock};
 
 use apache_avro::{schema::*, types::Value, writer::Writer};
@@ -56,12 +56,15 @@ type AvFile<W> = Writer<'static, W>;
 
 static SCHEMA: LazyLock<Schema> = LazyLock::new(create_schema);
 
-impl From<RowData> for Value {
-	fn from(row: RowData) -> Self {
+impl From<MyMessage> for Value {
+	fn from(row: MyMessage) -> Self {
 		Value::Record(vec![
-			("receive_time".into(), Value::TimestampNanos(row.0)),
-			("name".into(), Value::String(row.1)),
-			("id".into(), Value::Long(row.2)),
+			(
+				"receive_time".into(),
+				Value::TimestampNanos(row.receive_time),
+			),
+			("name".into(), Value::String(row.name)),
+			("id".into(), Value::Long(row.id)),
 		])
 	}
 }
@@ -73,7 +76,7 @@ pub fn close_av_file<W: Write>(mut af: AvFile<W>) {
 	_ = af.flush();
 }
 
-pub fn write_data<W: Write>(af: &mut AvFile<W>, data: &[RowData]) -> apache_avro::AvroResult<()> {
+pub fn write_data<W: Write>(af: &mut AvFile<W>, data: &[MyMessage]) -> apache_avro::AvroResult<()> {
 	let mut val = Value::Record(vec![
 		("receive_time".into(), Value::TimestampNanos(0)),
 		("name".into(), Value::String("".into())),
@@ -87,9 +90,9 @@ pub fn write_data<W: Write>(af: &mut AvFile<W>, data: &[RowData]) -> apache_avro
 		};
 
 		// Update field values
-		inner[0].1 = Value::TimestampNanos(row.0);
-		inner[1].1 = Value::String(row.1.clone());
-		inner[2].1 = Value::Long(row.2);
+		inner[0].1 = Value::TimestampNanos(row.receive_time);
+		inner[1].1 = Value::String(row.name.clone());
+		inner[2].1 = Value::Long(row.id);
 
 		af.append_value_ref(&val)?;
 	}
