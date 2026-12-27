@@ -77,24 +77,25 @@ pub fn close_av_file<W: Write>(mut af: AvFile<W>) {
 }
 
 pub fn write_data<W: Write>(af: &mut AvFile<W>, data: &[MyMessage]) -> apache_avro::AvroResult<()> {
-	let mut val = Value::Record(vec![
+	/*let mut val = Value::Record(vec![
 		("receive_time".into(), Value::TimestampNanos(0)),
 		("name".into(), Value::String("".into())),
 		("id".into(), Value::Long(0)),
-	]);
+	]);*/
 
 	for row in data {
 		// Extract inner vec of record to update and reuse the strings.
-		let Value::Record(ref mut inner) = val else {
-			continue;
-		};
+		// let Value::Record(ref mut inner) = val else {
+		// 	continue;
+		// };
 
 		// Update field values
-		inner[0].1 = Value::TimestampNanos(row.receive_time);
-		inner[1].1 = Value::String(row.name.clone());
-		inner[2].1 = Value::Long(row.id);
+		// inner[0].1 = Value::TimestampNanos(row.receive_time);
+		// inner[1].1 = Value::String(row.name.clone());
+		// inner[2].1 = Value::Long(row.id);
 
-		af.append_value_ref(&val)?;
+		//af.append_value_ref(&val)?;
+		af.append_ser(row).unwrap();
 	}
 
 	Ok(())
