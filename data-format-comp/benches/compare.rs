@@ -18,10 +18,12 @@ fn parquet(c: &mut Criterion) {
 		grp.measurement_time(Duration::from_secs(20));
 		//grp.sampling_mode(criterion::SamplingMode::Flat);
 
-		// First generate the input
-		let data = generate_random_rows(size, 1000..1001);
+		let data = std::sync::OnceLock::new();
 
 		grp.bench_function(BenchmarkId::new("1 row group (1k string)", size), |b| {
+			// First generate the input
+			let dat = data.get_or_init(|| generate_random_rows(size, 1000..1001));
+
 			b.iter_batched(
 				|| {
 					// Next open file to write to
@@ -30,7 +32,7 @@ fn parquet(c: &mut Criterion) {
 					open_pq_file(f).unwrap()
 				},
 				|mut pf| {
-					_ = pq::write_data(&mut pf, black_box(&data));
+					_ = pq::write_data(&mut pf, black_box(dat));
 					close_pq_file(pf);
 				},
 				BatchSize::PerIteration,
@@ -38,6 +40,9 @@ fn parquet(c: &mut Criterion) {
 		});
 
 		grp.bench_function(BenchmarkId::new("2 row groups (1k string)", size), |b| {
+			// First generate the input
+			let dat = data.get_or_init(|| generate_random_rows(size, 1000..1001));
+
 			b.iter_batched(
 				|| {
 					// Next open file to write to
@@ -46,7 +51,7 @@ fn parquet(c: &mut Criterion) {
 					open_pq_file(f).unwrap()
 				},
 				|mut pf| {
-					let (h1, h2) = data.split_at(data.len() / 2);
+					let (h1, h2) = dat.split_at(dat.len() / 2);
 					_ = pq::write_data(&mut pf, black_box(&h1));
 					_ = pq::write_data(&mut pf, black_box(&h2));
 					close_pq_file(pf);
@@ -73,10 +78,10 @@ fn avro(c: &mut Criterion) {
 		grp.measurement_time(Duration::from_secs(20));
 		//grp.sampling_mode(criterion::SamplingMode::Flat);
 
-		// First generate the input
-		let data = generate_random_rows(size, 1000..1001);
-
 		grp.bench_function(BenchmarkId::new("1k string", size), |b| {
+			// First generate the input
+			let data = generate_random_rows(size, 1000..1001);
+
 			b.iter_batched(
 				|| {
 					// Next open file to write to
